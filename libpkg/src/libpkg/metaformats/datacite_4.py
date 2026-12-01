@@ -44,12 +44,12 @@ def get_mandatory_fields(dsid, xml_root, cursor):
     cursor.execute(
             "select type, given_name, family_name, pid from search."
             "dataset_authors as d left join search.authors as a on a.uuid = d."
-            "uuid where dsid = %s", (dsid, ))
+            "uuid where dsid = %s order by sequence", (dsid, ))
     res = cursor.fetchall()
     if len(res) > 0:
         for author in res:
             mand['creators'].append({})
-            if author[0] is None or author[0] == "authorPerson":
+            if author[0] == "Person":
                 mand['creators'][-1].update({
                     'name': ", ".join([author[2], author[1]]),
                     'nameType': "Personal",
