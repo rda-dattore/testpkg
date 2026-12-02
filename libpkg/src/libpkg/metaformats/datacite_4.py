@@ -48,13 +48,15 @@ def get_mandatory_fields(dsid, xml_root, cursor):
     res = cursor.fetchall()
     if len(res) > 0:
         for author in res:
+            given_name = author[1].encode("utf-8").decode("unicode-escape")
+            family_name = author[2].encode("utf-8").decode("unicode-escape")
             mand['creators'].append({})
             if author[0] == "Person":
                 mand['creators'][-1].update({
-                    'name': ", ".join([author[2], author[1]]),
+                    'name': ", ".join([family_name, given_name]),
                     'nameType': "Personal",
-                    'givenName': author[1],
-                    'familyName': author[2],
+                    'givenName': given_name,
+                    'familyName': family_name,
                 })
                 if len(author[3]) > 0:
                     mand['creators'][-1].update({
@@ -109,7 +111,7 @@ def get_mandatory_fields(dsid, xml_root, cursor):
 
 
 def to_json(dc_data):
-    return (json.dumps(dc_data, indent=2), "")
+    return (json.dumps(dc_data, indent=2, ensure_ascii=False), "")
 
 
 def to_xml(dc_data, **kwargs):
