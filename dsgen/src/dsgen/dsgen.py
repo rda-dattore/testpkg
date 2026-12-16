@@ -121,6 +121,7 @@ def get_variables(dsid, cursor):
             "keyword where v.vocabulary = 'GCMD' and v.dsid = %s order by "
             "var"), (dsid, ))
     res = cursor.fetchall()
+    # cull duplicate 'last-in-paths'
     vars = {}
     for e in res:
         vars[e[0].title()] = None
@@ -136,6 +137,30 @@ def get_variables(dsid, cursor):
         variables['tables'] = tables
 
     return variables
+
+
+def get_platforms(dsid, cursor):
+    platforms = {}
+    cursor.execute((
+            "select split_part(path, ' > ', -1) as pfm from search."
+            "platforms_new as p left join search.gcmd_platforms as g on g."
+            "uuid = p.keyword where p.vocabulary = 'GCMD' and p.dsid = %s "
+            "order by pfm"), (dsid, ))
+    res = cursor.fetchall()
+    platforms['gcmd'] = [e[0].title() for e in res]
+    return platforms
+
+
+def get_instruments(dsid, cursor):
+    instruments = {}
+    cursor.execute((
+            "select split_part(path, ' > ', -1) as instr from search."
+            "instruments as i left join search.gcmd_instruments as g on g."
+            "uuid = i.keyword where i.vocabulary = 'GCMD' and i.dsid = %s "
+            "order by instr"), (dsid, ))
+    res = cursor.fetchall()
+    instruments['gcmd'] = [e[0].title() for e in res]
+    return instruments
 
 
 def get_temporal(dsid, cursor):
@@ -480,6 +505,12 @@ def update_wagtail_from_metadata_db(dsid, mcursor, wconn):
                    "volume", json.dumps(get_data_volume(dsid, mcursor)), wconn)
     update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
                    "variables", json.dumps(get_variables(dsid, mcursor)),
+                   wconn)
+    update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
+                   "platforms", json.dumps(get_platforms(dsid, mcursor)),
+                   wconn)
+    update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
+                   "instruments", json.dumps(get_instruments(dsid, mcursor)),
                    wconn)
     update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
                    "temporal", json.dumps(get_temporal(dsid, mcursor)), wconn)
