@@ -7,8 +7,10 @@ import re
 import requests
 import sys
 
+from dsspellchecker import SpellChecker
 from lxml import etree
 
+from dsspellchecker.utils import unknown
 from libpkg.dbutils import uncompress_bitmap_values
 from libpkg.gridutils import (
         convert_grid_definition,
@@ -139,6 +141,19 @@ def get_variables(dsid, cursor):
     return variables
 
 
+def smart_title(text):
+    sc = SpellChecker()
+    if not sc.ready:
+        return text
+
+    words = text.split()
+    for x in range(0, len(words)):
+        if unknown(words[x], "acronyms", sc._cursor):
+            words[x] = words[x].title()
+
+    return " ".join(words)
+
+
 def get_platforms(dsid, cursor):
     platforms = {}
     cursor.execute((
@@ -147,7 +162,7 @@ def get_platforms(dsid, cursor):
             "uuid = p.keyword where p.vocabulary = 'GCMD' and p.dsid = %s "
             "order by pfm"), (dsid, ))
     res = cursor.fetchall()
-    platforms['gcmd'] = [e[0].title() for e in res]
+    platforms['gcmd'] = [smart_title(e[0]) for e in res]
     return platforms
 
 
@@ -159,7 +174,7 @@ def get_instruments(dsid, cursor):
             "uuid = i.keyword where i.vocabulary = 'GCMD' and i.dsid = %s "
             "order by instr"), (dsid, ))
     res = cursor.fetchall()
-    instruments['gcmd'] = [e[0].title() for e in res]
+    instruments['gcmd'] = [smart_title(e[0]) for e in res]
     return instruments
 
 
