@@ -47,6 +47,6 @@ def sendmail(to_list, from_addr, subject, body, **kwargs):
             return True
         except Exception:
             num_tries += 1
-            sleep(num_tries * 2)
+            time.sleep(num_tries * 2)
 
     return False
