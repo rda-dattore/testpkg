@@ -2,6 +2,7 @@ import os
 import shutil
 import smtplib
 import tempfile
+import time
 
 from email.message import EmailMessage
 
@@ -29,14 +30,23 @@ def sendmail(to_list, from_addr, subject, body, **kwargs):
         port = 1025 if 'devel' in kwargs and kwargs['devel'] else 465
 
     host = kwargs['host'] if 'host' in kwargs else "localhost"
-    s = smtplib.SMTP(host, port)
-    msg = EmailMessage()
-    msg['To'] = ", ".join(to_list)
-    msg['From'] = from_addr
-    msg['Subject'] = subject
-    if 'bcc_list' in kwargs:
-        msg['Bcc'] = ", ".join(kwargs['bcc_list'])
+    num_tries = 0
+    while num_tries < 3:
+        try:
+            s = smtplib.SMTP(host, port)
+            msg = EmailMessage()
+            msg['To'] = ", ".join(to_list)
+            msg['From'] = from_addr
+            msg['Subject'] = subject
+            if 'bcc_list' in kwargs:
+                msg['Bcc'] = ", ".join(kwargs['bcc_list'])
 
-    msg.set_content(body)
-    s.send_message(msg)
-    s.quit()
+            msg.set_content(body)
+            s.send_message(msg)
+            s.quit()
+            return True
+        except Exception:
+            num_tries += 1
+            sleep(num_tries * 2)
+
+    return False
