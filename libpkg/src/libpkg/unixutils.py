@@ -33,6 +33,7 @@ def sendmail(to_list, from_addr, subject, body, **kwargs):
     num_tries = 0
     while num_tries < 3:
         try:
+            time.sleep(num_tries * 2)
             s = smtplib.SMTP(host, port)
             msg = EmailMessage()
             msg['To'] = ", ".join(to_list)
@@ -47,6 +48,5 @@ def sendmail(to_list, from_addr, subject, body, **kwargs):
             return True
         except Exception:
             num_tries += 1
-            time.sleep(num_tries * 2)
 
     return False
