@@ -519,8 +519,9 @@ def export(dsid, metadb_settings, wagtaildb_settings, **kwargs):
             'descriptionType': "Abstract"}]
         if geocover is not None:
             lst = geocover.find("./grid")
-            for e in lst:
-                pass
+            if lst is not None:
+                for e in lst:
+                    pass
 
         dc_data['relatedItems'] = []
         lst = xml_root.findall("./reference")
