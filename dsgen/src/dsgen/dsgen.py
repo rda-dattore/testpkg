@@ -757,9 +757,10 @@ def add_publications(dsid, xml, wconn):
         bibs.append({'url': bib.get("url"), 'description': bib.text})
 
     if len(bibs) > 0:
-        pubs = {'bibs': bibs}
         if len(pubs) > 0:
-            pubs['pubs'] = pubs
+            pubs = {'pubs': pubs, 'bibs': bibs}
+        else:
+            pubs = {'bibs': bibs}
 
     update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
                    "publications", json.dumps(pubs), wconn)
