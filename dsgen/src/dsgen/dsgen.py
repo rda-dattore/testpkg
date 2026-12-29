@@ -1057,6 +1057,15 @@ def add_detailed_variables(dsid, xml, wconn):
                 if 'list' not in variables:
                     variables['list'] = var.text
 
+            else:
+                if 'cmd' not in variables:
+                    variables['cmd'] = []
+
+                variables['cmd'].append(var.text)
+
+        if 'cmd' in variables:
+            variables['cmd'].sort()
+
         update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
                        "variables", json.dumps(variables), wconn)
 
