@@ -750,6 +750,14 @@ def add_publications(dsid, xml, wconn):
                     .format(ann.text))
 
     pubs.sort(reverse=True)
+    bibliographies = xml.findall("./referenceURL")
+    bibs = []
+    for bib in bibliographies:
+        bibs.append({'url': bib.get("url"), 'description': bib.text})
+
+    if len(bibs) > 0:
+        pubs = {'pubs': pubs, 'bibs': bibs}
+
     update_wagtail(dsid, "dataset_description_datasetdescriptionpage",
                    "publications", json.dumps([e[1] for e in pubs]), wconn)
 
