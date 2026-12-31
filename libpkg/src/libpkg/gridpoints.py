@@ -111,3 +111,43 @@ def ll_from_lambert_conformal_gridpoint(gridpoint_dict, grid_dict):
             ll_dict['elon'] -= 360.
 
     return ll_dict
+
+
+def ll_from_rotated_pole_gridpoint(gridpoint_dict, grid_dict):
+    """
+    gridpoint_dict is a dictionary containing the gridpoint to convert:
+        'i' and 'j' are the gridpoints in rotated pole space
+
+    grid_dict is a dictionary of grid information:
+        'rlat0': first latitude in rotated pole space
+        'rlon0': first longitude in rotated pole space
+        'nplat': latitude of the rotated north pole
+        'nplon': longitude of the rotated north pole
+        'laincrement': latitude increment for rlat
+        'loincrement': longitude increment for rlon
+
+    ll_dict is the returned dictionary
+        'lat' and 'elon' are the latitude and east longitudes of the
+            gridpoint in geo space
+    """
+    rlat = math.radians(grid_dict['rlat0'] * gridpoint_dict['j'] *
+                        grid_dict['laincrement'])
+    rlon = math.radians(grid_dict['rlon0'] * gridpoint_dict['i'] *
+                        grid_dict['loincrement'])
+    lat_pole = math.radians(grid_dict['nplat'])
+    lon_pole = math.radians(grid_dict['nplon'])
+    ll_dict = {}
+    ll_dict['lat'] = (
+            math.degrees(math.asin((math.sin(rlat) * math.sin(lat_pole)) +
+                                   (math.cos(rlat) * math.cos(rlon) *
+                                    math.cos(lat_pole)))))
+    ll_dict['elon'] = (
+            math.degrees(lon_pole -
+                         math.atan2((math.cos(rlat) * math.sin(rlon)),
+                                    ((math.sin(rlat) * math.cos(lat_pole)) -
+                                     (math.cos(rlat) * math.cos(rlon) *
+                                      math.sin(lat_pole))))))
+    if ll_dict['elon'] < 0.:
+        ll_dict['elon'] += 360.
+
+    return ll_dict
