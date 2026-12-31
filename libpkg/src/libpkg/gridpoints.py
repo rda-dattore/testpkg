@@ -130,10 +130,10 @@ def ll_from_rotated_pole_gridpoint(gridpoint_dict, grid_dict):
         'lat' and 'elon' are the latitude and east longitudes of the
             gridpoint in geo space
     """
-    rlat = math.radians(grid_dict['rlat0'] * gridpoint_dict['j'] *
-                        grid_dict['laincrement'])
-    rlon = math.radians(grid_dict['rlon0'] * gridpoint_dict['i'] *
-                        grid_dict['loincrement'])
+    rlat = math.radians(grid_dict['rlat0'] +
+                        (gridpoint_dict['j'] * grid_dict['laincrement']))
+    rlon = math.radians(grid_dict['rlon0'] +
+                        (gridpoint_dict['i'] * grid_dict['loincrement']))
     lat_pole = math.radians(grid_dict['nplat'])
     lon_pole = math.radians(grid_dict['nplon'])
     ll_dict = {}
