@@ -3,7 +3,8 @@ import re
 
 from .gridpoints import (
         ll_from_lambert_conformal_gridpoint,
-        ll_from_polar_gridpoint)
+        ll_from_polar_gridpoint,
+        ll_from_rotated_pole_gridpoint)
 
 
 def decode_latitude(lats):
@@ -144,6 +145,48 @@ def fill_spatial_domain_from_polar_stereographic_grid(def_params):
     return domain
 
 
+def fill_spatial_domain_from_rotated_pole_grid(def_params):
+    domain = {'slat': 99., 'nlat': -99., 'wlon': 999., 'elon': -999.}
+    ni = int(def_params[0])
+    nj = int(def_params[1])
+    grid_dict = {}
+    grid_dict['rlat0'] = decode_latitude(def_params[2])
+    grid_dict['rlon0'] = decode_elongitude(def_params[3])
+    grid_dict['nplat'] = decode_latitude(def_params[4])
+    grid_dict['nplon'] = decode_elongitude(def_params[5])
+    grid_dict['laincrement'] = float(def_params[6])
+    grid_dict['loincrement'] = float(def_params[7])
+    gridpoint_dict = {}
+    for j in range(0, nj):
+        gridpoint_dict['j'] = j
+        straddles_prime_meridian = False
+        previous_elon = None
+        for i in range(0, ni):
+            gridpoint_dict['i'] = i
+            ll_dict = ll_from_rotated_pole_gridpoint(gridpoint_dict, grid_dict)
+            if previous_elon is None:
+                previous_elon = ll_dict['elon']
+
+            if ll_dict['elon'] < 180. and previous_elon > 180.:
+                straddles_prime_meridian = True
+
+            if straddles_prime_meridian:
+                ll_dict['elon'] += 360.
+
+            domain['slat'] = min(ll_dict['lat'], domain['slat'])
+            domain['nlat'] = max(ll_dict['lat'], domain['nlat'])
+            domain['wlon'] = min(ll_dict['elon'], domain['wlon'])
+            domain['elon'] = max(ll_dict['elon'], domain['elon'])
+
+    if domain['wlon'] > 180.:
+        domain['wlon'] -= 360.
+
+    if domain['elon'] > 180.:
+        domain['elon'] -= 360.
+
+    return domain
+
+
 def spatial_domain_from_grid_definition(gdef, **kwargs):
     domain = {'wlon': None, 'slat': None, 'elon': None, 'nlat': None}
     def_params = gdef[1].split(":")
@@ -234,6 +277,8 @@ def spatial_domain_from_grid_definition(gdef, **kwargs):
         domain = fill_spatial_domain_from_lambert_conformal_grid(def_params)
     elif gdef[0].find("polarStereographic") == 0:
         domain = fill_spatial_domain_from_polar_stereographic_grid(def_params)
+    elif gdef[0].find("rotatedPole") == 0:
+        domain = fill_spatial_domain_from_rotated_pole_grid(def_params)
 
     return domain
 
